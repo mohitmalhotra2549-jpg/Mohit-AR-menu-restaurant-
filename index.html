@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chawla's AR Menu</title>
+<style>
+  body { font-family: Arial, sans-serif; background: linear-gradient(180deg,#fff7dc,#ffe17a); margin:0; padding:20px; text-align:center;}
+  h1 { color:#c0392b; margin-bottom: 4px; }
+  p.sub { color:#555; margin-top:0; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:18px; max-width:1000px; margin:20px auto; }
+  .card { background:#fff; border-radius:14px; padding:16px; box-shadow:0 4px 10px rgba(0,0,0,0.15); }
+  .card h3 { color:#c0392b; margin:8px 0 2px; }
+  .card .price { color:#444; font-weight:bold; margin-bottom:10px;}
+  .card img.qr { width:160px; height:160px; }
+  .card a.btn { display:inline-block; margin-top:10px; background:#c0392b; color:#fff; text-decoration:none; padding:8px 16px; border-radius:20px; font-size:14px;}
+  footer { margin-top:30px; color:#666; font-size:13px;}
+</style>
+</head>
+<body>
+  <h1>🍽️ Chawla's AR Menu</h1>
+  <p class="sub">QR scan karo, "Hiro" marker card ki taraf camera point karo, dish AR mein dekho</p>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    Print karne ke liye Hiro marker yahan se download karein: <br>
+    <a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank">Hiro Marker Download</a>
+  </footer>
+
+  <script>
+    const baseUrl = window.location.href.replace("index.html", "").replace(/\/$/, "") + "/ar.html?dish=";
+    const dishes = [
+      { key: "paneer-tikka", name: "Paneer Tikka", price: "Rs. 115/-" },
+      { key: "paneer-butter-masala", name: "Paneer Butter Masala", price: "Rs. 115/-" },
+      { key: "veg-biryani", name: "Chawla Spl. Biryani", price: "Rs. 120/-" },
+      { key: "masala-dosa", name: "Masala Dosa", price: "Rs. 70/-" },
+      { key: "cheese-pizza", name: "Cheese Pizza", price: "Rs. 100/-" }
+    ];
+
+    const grid = document.getElementById("grid");
+    dishes.forEach(d => {
+      const link = baseUrl + d.key;
+      const qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(link);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img class="qr" src="${qrImg}" alt="QR for ${d.name}">
+        <h3>${d.name}</h3>
+        <div class="price">${d.price}</div>
+        <a class="btn" href="${link}">Open AR</a>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

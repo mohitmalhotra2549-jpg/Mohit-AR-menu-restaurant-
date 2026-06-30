@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Chawla's AR Menu</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; height:100%; overflow:hidden; font-family: Arial, sans-serif; background:#000; }
+    #camera {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      object-fit: cover; z-index:1;
+    }
+    #back {
+      position:fixed; top:14px; left:14px; z-index:50;
+      background:#fff; border-radius:20px; padding:8px 16px;
+      text-decoration:none; color:#222; font-weight:bold; font-size:14px;
+    }
+    #status {
+      position:fixed; top:14px; right:14px; z-index:50;
+      background:rgba(0,0,0,0.5); color:#fff; font-size:12px;
+      padding:6px 10px; border-radius:12px;
+    }
+    /* Floating AR-style card */
+    #card {
+      position:fixed; left:50%; top:50%; z-index:20;
+      transform: translate(-50%,-50%) scale(0.9);
+      width:78%; max-width:340px;
+      background: rgba(20,20,20,0.55);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,215,0,0.5);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      animation: float 3s ease-in-out infinite;
+      text-align:center;
+    }
+    @keyframes float {
+      0%   { transform: translate(-50%,-50%) translateY(0px) scale(0.9); }
+      50%  { transform: translate(-50%,-50%) translateY(-14px) scale(0.92); }
+      100% { transform: translate(-50%,-50%) translateY(0px) scale(0.9); }
+    }
+    #card img {
+      width:100%; height:200px; object-fit:cover; border-radius:12px;
+      border: 2px solid rgba(255,215,0,0.7);
+    }
+    #card h2 {
+      color:#FFD700; margin:10px 0 2px; font-size:20px; text-shadow:0 1px 4px #000;
+    }
+    #card .price {
+      color:#fff; font-weight:bold; font-size:16px; text-shadow:0 1px 4px #000;
+    }
+    #hint {
+      position:fixed; bottom:24px; left:0; right:0; z-index:50;
+      text-align:center; color:#fff; background:rgba(0,0,0,0.55);
+      padding:10px; font-size:13px;
+    }
+    #permBtn {
+      position:fixed; inset:0; z-index:100; background:#111; color:#fff;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:30px;
+    }
+    #permBtn button {
+      margin-top:18px; padding:12px 26px; font-size:16px; border:none;
+      border-radius:24px; background:#c0392b; color:#fff; font-weight:bold;
+    }
+  </style>
+</head>
+<body>
+  <a id="back" href="index.html">&larr; Menu</a>
+  <div id="status">🟢 AR Live</div>
+
+  <video id="camera" autoplay playsinline muted></video>
+
+  <div id="card">
+    <img id="dishImage" src="" alt="dish">
+    <h2 id="dishName">Loading...</h2>
+    <div class="price" id="dishPrice"></div>
+  </div>
+
+  <div id="hint">📱 Phone ko ghumao — dish card hamesha saamne float karega</div>
+
+  <div id="permBtn">
+    <div style="font-size:40px;">📷</div>
+    <p>AR dekhne ke liye camera access do</p>
+    <button onclick="startCamera()">Camera Start Karo</button>
+  </div>
+
+  <script>
+    const dishes = {
+      "paneer-tikka": {
+        name: "Paneer Tikka",
+        price: "Rs. 115/-",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Paneer%20Tikka%2001.jpg"
+      },
+      "paneer-butter-masala": {
+        name: "Paneer Butter Masala",
+        price: "Rs. 115/-",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Paneer%20Butter%20Masala.jpg"
+      },
+      "veg-biryani": {
+        name: "Chawla Spl. Biryani",
+        price: "Rs. 120/-",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Vegetarian%20Biryani%20or%20Fried%20Rice.jpeg"
+      },
+      "masala-dosa": {
+        name: "Masala Dosa",
+        price: "Rs. 70/-",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Masala%20dosa%2001.jpg"
+      },
+      "cheese-pizza": {
+        name: "Cheese Pizza",
+        price: "Rs. 100/-",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Cheese%20Pizza%207.jpg"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const dishKey = params.get("dish") || "paneer-tikka";
+    const dish = dishes[dishKey] || dishes["paneer-tikka"];
+
+    document.getElementById("dishImage").src = dish.img;
+    document.getElementById("dishName").textContent = dish.name;
+    document.getElementById("dishPrice").textContent = dish.price;
+    document.title = dish.name + " - AR Menu";
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        document.getElementById("camera").srcObject = stream;
+        document.getElementById("permBtn").style.display = "none";
+      } catch (e) {
+        document.getElementById("permBtn").innerHTML =
+          "<p>Camera access nahi mila. Browser settings me permission allow karo aur page reload karo.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
